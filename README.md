@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# Website-Sewain
-=======
 # SEWAIN: Website Penyewaan Barang
 
 Sistem informasi penyewaan barang dengan reservasi dan pengelolaan ketersediaan stok.
@@ -36,4 +33,3 @@ Penyedia mengirim data toko, lalu admin menyetujui. Penyedia menambah barang (to
 - `uploads/` file unggahan (PHP dilarang berjalan di sini)
 - `database/sewain.sql` hasil export 12 tabel dan data awal
 - `docs/` laporan dan bagan (use case, activity, sequence, class, ERD)
->>>>>>> feature/backend-database
