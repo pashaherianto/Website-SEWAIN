@@ -1,0 +1,17 @@
+/* SEWAIN - gaya tambahan di atas Bootstrap 5 */
+:root { --bs-primary: #14256b; --bs-primary-rgb: 20, 37, 107; --bs-link-color: #2f5be0; --sewain-blue: #4c7dff; --sewain-navy: #14256b; }
+body { background: #f6f8fc; }
+.btn-primary { --bs-btn-bg: #14256b; --bs-btn-border-color: #14256b; --bs-btn-hover-bg: #2f5be0; --bs-btn-hover-border-color: #2f5be0; --bs-btn-active-bg: #2f5be0; --bs-btn-disabled-bg: #14256b; }
+.btn-outline-primary { --bs-btn-color: #14256b; --bs-btn-border-color: #14256b; --bs-btn-hover-bg: #14256b; --bs-btn-hover-border-color: #14256b; --bs-btn-active-bg: #14256b; }
+.nav-pills { --bs-nav-pills-link-active-bg: #14256b; }
+.text-sewain { color: var(--sewain-navy); }
+.text-bg-primary-subtle { background: #eaf0ff !important; }
+.hero { background: linear-gradient(135deg, #14256b, #4c7dff); }
+.card { border: 1px solid #e2e6ef; border-radius: 14px; }
+.card-barang { overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.card-barang:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(20, 37, 107, .12); }
+.card-barang img { aspect-ratio: 4 / 3; object-fit: cover; background: #eaf0ff; }
+.stat .bi { font-size: 1.4rem; color: var(--sewain-blue); }
+.thumb-media { background: #fff; }
+.footer-sewain { background: var(--sewain-navy); color: #cfdcff; }
+.table > :not(caption) > * > * { padding: .75rem; }

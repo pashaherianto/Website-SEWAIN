@@ -1,0 +1,5 @@
+/vendor/
+/uploads/barang/*
+!/uploads/barang/contoh-*.svg
+/uploads/identitas/*
+!/uploads/identitas/.gitkeep
