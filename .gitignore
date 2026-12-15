@@ -1,5 +1,8 @@
 /vendor/
 /uploads/barang/*
 !/uploads/barang/contoh-*.svg
+!/uploads/barang/Kamera.jpeg
+!/uploads/barang/Tripod.jpeg
+!/uploads/barang/proyektor.jpeg
 /uploads/identitas/*
 !/uploads/identitas/.gitkeep

@@ -170,7 +170,7 @@ INSERT INTO barang (id_toko, id_kategori, nama_barang, deskripsi, harga_sewa, to
 (2, 2, 'Kompor Portable + Gas', 'Kompor lipat untuk camping, termasuk 1 tabung gas.', 20000, 5);
 
 INSERT INTO media_barang (id_barang, jenis, path_file) VALUES
-(1,'gambar','contoh-kamera.svg'),(2,'gambar','contoh-tripod.svg'),(3,'gambar','contoh-proyektor.svg'),
+(1,'gambar','Kamera.jpeg'),(2,'gambar','Tripod.jpeg'),(3,'gambar','proyektor.jpeg'),
 (4,'gambar','contoh-tenda.svg'),(5,'gambar','contoh-carrier.svg'),(6,'gambar','contoh-kompor.svg');
 
 INSERT INTO blokir_ketersediaan (id_barang, tgl_mulai, tgl_selesai, jumlah, alasan) VALUES
