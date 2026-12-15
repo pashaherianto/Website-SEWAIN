@@ -1,4 +1,4 @@
-// SEWAIN - interaksi sisi klien (vanilla JavaScript)
+﻿// SEWAIN - interaksi sisi klien (vanilla JavaScript)
 document.addEventListener('DOMContentLoaded', () => {
   const rupiah = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
@@ -17,33 +17,149 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Cek ketersediaan unit lewat fetch (AJAX) + estimasi total biaya
   const form = document.getElementById('formCek');
+
   if (form) {
-    const mulai = document.getElementById('mulai'), selesai = document.getElementById('selesai'), jumlah = document.getElementById('jumlah');
-    const hasil = document.getElementById('hasilCek'), tombol = document.getElementById('btnTahan');
+    const mulai = document.getElementById('mulai');
+    const selesai = document.getElementById('selesai');
+    const jumlah = document.getElementById('jumlah');
+    const hasil = document.getElementById('hasilCek');
+    const tombol = document.getElementById('btnTahan');
+    const total = document.getElementById('total');
+    const durasi = document.getElementById('durasi');
+
     let timer;
-    const tampil = (teks, kelas) => { hasil.className = 'alert py-2 mt-3 mb-2 small alert-' + kelas; hasil.textContent = teks; };
+    let nomorPermintaan = 0;
+
+    const tampil = (teks, kelas) => {
+      hasil.className = 'alert py-2 mt-3 mb-2 small alert-' + kelas;
+      hasil.textContent = teks;
+    };
 
     const cek = async () => {
+      const permintaan = ++nomorPermintaan;
+
       tombol.disabled = true;
-      document.getElementById('total').textContent = 'Rp 0';
-      document.getElementById('durasi').textContent = '';
-      if (mulai.value) selesai.min = mulai.value;
-      if (!mulai.value || !selesai.value) return tampil('Pilih tanggal untuk melihat unit yang tersedia.', 'secondary');
+      total.textContent = 'Rp 0';
+      durasi.textContent = '';
+
+      if (mulai.value) {
+        selesai.min = mulai.value;
+      }
+
+      if (!mulai.value || !selesai.value) {
+        return tampil(
+          'Pilih tanggal untuk melihat unit yang tersedia.',
+          'secondary'
+        );
+      }
+
+      const jumlahDiminta = Number(jumlah.value);
+
+      if (
+        !Number.isInteger(jumlahDiminta) ||
+        jumlahDiminta < 1
+      ) {
+        return tampil(
+          'Jumlah unit minimal 1.',
+          'danger'
+        );
+      }
+
+      if (selesai.value < mulai.value) {
+        return tampil(
+          'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+          'danger'
+        );
+      }
+
       tampil('Memeriksa ketersediaan...', 'secondary');
+
       try {
-        const url = `${BASE_URL}api/cek-ketersediaan.php?id=${form.dataset.barang}&mulai=${mulai.value}&selesai=${selesai.value}&jumlah=${jumlah.value || 1}`;
-        const d = await (await fetch(url)).json();
-        if (!d.ok) return tampil(d.pesan, 'danger');
-        jumlah.max = d.kosong;
-        document.getElementById('total').textContent = rupiah(d.hari * jumlah.value * form.dataset.harga);
-        document.getElementById('durasi').textContent = `${d.hari} hari × ${jumlah.value} unit`;
-        if (d.kosong === 0) tampil('Semua unit sudah terpakai pada tanggal itu. Coba tanggal lain.', 'danger');
-        else if (!d.cukup) tampil(`Hanya ${d.kosong} unit yang kosong. Kurangi jumlah atau ubah tanggal.`, 'warning');
-        else { tampil(`Tersedia ${d.kosong} unit pada tanggal tersebut.`, 'success'); tombol.disabled = false; }
-      } catch (e) { tampil('Gagal memeriksa ketersediaan. Coba lagi.', 'danger'); }
+        const parameter = new URLSearchParams({
+          id: form.dataset.barang,
+          mulai: mulai.value,
+          selesai: selesai.value,
+          jumlah: jumlahDiminta
+        });
+
+        const url = `${BASE_URL}api/cek-ketersediaan.php?${parameter}`;
+        const respons = await fetch(url);
+
+        if (!respons.ok) {
+          throw new Error('Respons server tidak berhasil.');
+        }
+
+        const d = await respons.json();
+
+        // Abaikan hasil permintaan lama jika pengguna sudah mengubah input.
+        if (permintaan !== nomorPermintaan) return;
+
+        if (!d.ok) {
+          return tampil(d.pesan || 'Gagal memeriksa ketersediaan.', 'danger');
+        }
+
+        const stokKosong = Number(d.kosong);
+        const hari = Number(d.hari);
+
+        if (
+          !Number.isFinite(stokKosong) ||
+          !Number.isFinite(hari) ||
+          stokKosong < 0 ||
+          hari < 1
+        ) {
+          throw new Error('Data ketersediaan tidak valid.');
+        }
+
+        jumlah.max = stokKosong > 0 ? stokKosong : '';
+
+        total.textContent = rupiah(
+          hari * jumlahDiminta * Number(form.dataset.harga)
+        );
+
+        durasi.textContent = `${hari} hari Ã— ${jumlahDiminta} unit`;
+
+        if (stokKosong === 0) {
+          tampil(
+            'Semua unit sudah terpakai pada tanggal itu. Coba tanggal lain.',
+            'danger'
+          );
+        } else if (!d.cukup || jumlahDiminta > stokKosong) {
+          tampil(
+            `Hanya ${stokKosong} unit yang kosong. Kurangi jumlah atau ubah tanggal.`,
+            'warning'
+          );
+        } else {
+          tampil(
+            `Tersedia ${stokKosong} unit pada tanggal tersebut.`,
+            'success'
+          );
+          tombol.disabled = false;
+        }
+
+      } catch (e) {
+        if (permintaan !== nomorPermintaan) return;
+
+        tampil(
+          'Gagal memeriksa ketersediaan. Coba lagi.',
+          'danger'
+        );
+      }
     };
-    [mulai, selesai, jumlah].forEach(el => el.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(cek, 250); }));
-    form.addEventListener('submit', e => { if (form.dataset.login === '0') { e.preventDefault(); location.href = BASE_URL + 'login.php?kembali=' + encodeURIComponent(location.pathname + location.search); } });
+
+    [mulai, selesai, jumlah].forEach(el => {
+      el.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(cek, 250);
+      });
+    });
+
+    form.addEventListener('submit', e => {
+      if (form.dataset.login === '0') {
+        e.preventDefault();
+        location.href = BASE_URL + 'login.php?kembali=' +
+          encodeURIComponent(location.pathname + location.search);
+      }
+    });
   }
 
   // 3. Hitung mundur waktu penahanan (hold) unit
